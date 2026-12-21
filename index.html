@@ -47,6 +47,8 @@ article:hover{background:#ba91ff08;border-color:#53406b}.face{grid-area:face;wid
 <h3>Для всех зрителей</h3><div id="cmd"></div>
 <p>Вместо !голос можно писать !voice. Подойдут точное имя из каталога или номер. Для случайного выбора также работают «случайный», random и 0, для закрепления — lock.</p>
 <details><summary>Другие имена голосов</summary><div id="aliases"></div></details>
+<h3>Для VIP, модераторов и стримера</h3><div id="addcmd"></div>
+<p>После команды через пробел вставь ссылку на готовый публичный голос Fish Audio. Дождись появления голоса в каталоге и выбери его по номеру. Обычные сообщения со ссылками не озвучиваются.</p>
 <h3>Для модераторов и стримера</h3><div id="mod"></div>
 <p>Настройки звука действуют на весь чат. Выбор голоса бесплатный. Какие сообщения прозвучат, зависит от режима стримера. В режиме за баллы выбери «Выделить моё сообщение». VIP и модераторам баллы не нужны. Ответы через «Ответить» и слишком длинные сообщения пропускаются.</p><button data-d="effects">Подсказки для интонации</button></dialog>
 <dialog id="effects"><h2>Эмоции и звуки</h2><p>Добавь подсказку в скобках перед фразой. Например, «(шёпотом) Нас заметили!». Можно придумать свою. Результат зависит от модели.</p><input type="search" id="cue" placeholder="Найти эмоцию или звук"><div id="cues"></div></dialog>
@@ -219,6 +221,13 @@ command('#cmd','!голос Хасбик','Выбрать по имени.')
 command('#cmd','!голос стример','Голос Kaktoos_ под номером 321.')
 command('#cmd','!голос закрепить','Оставить последний прозвучавший у тебя голос.')
 command('#cmd','!голос рандом','Менять голос с каждым сообщением.')
+command('#addcmd','!добавить','Добавить голос по ссылке Fish Audio.','Пример формата — !добавить https://fish.audio/m/…')
+command('#mod','!скип','Пропустить текущую фразу.')
+command('#mod','!стоп','Остановить озвучку и очистить очередь.')
+command('#mod','!старт','Возобновить озвучку при подключённом чате.')
+command('#mod','!режим все','Читать сообщения всех зрителей.')
+command('#mod','!режим вип','Только VIP, модераторы и стример.')
+command('#mod','!режим баллы','Выделенные сообщения за баллы. Для VIP, модераторов и стримера бесплатно.')
 command('#mod','!громкость 70','Общая громкость от 0 до 100%.','Также !звук, !volume, !vol')
 command('#mod','!скорость 1,2','Скорость от 0,6 до 2 с шагом 0,1.','Также !speed, !rate')
 aliases.forEach((names,i)=>command('#aliases','!голос '+numbers[i],voices[numbers[i]-1][1],names.join(', ')))
@@ -249,7 +258,7 @@ window.addEventListener('popstate',fromURL)
 if(['#effects','#commands'].includes(location.hash))show(location.hash.slice(1))
 async function refresh(){
  try{
- const r=await fetch('https://twitchvoice-list.generousangel4096.chatgpt.site/api/catalog',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(9000)})
+ const r=await fetch('./voices.json',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(9000)})
  if(!r.ok)throw Error()
  const data=await r.json();if(!Array.isArray(data.voices)||!Number.isSafeInteger(data.revision))throw Error()
  $('#updateNote').textContent=''
